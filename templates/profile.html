@@ -1,0 +1,173 @@
+{% extends "base.html" %}
+{% block title %}Health Dashboard - Healthcare App{% endblock %}
+
+{% block content %}
+<div class="row g-4">
+    <!-- Left Column: Profile Information -->
+    <div class="col-lg-4">
+        <div class="card">
+            <div class="card-header card-header-soft py-2">
+                Profile Information
+            </div>
+            <div class="card-body">
+                <div class="text-center mb-3">
+                    {% if user.profile_pic %}
+                        <img
+                            src="{{ url_for('static', filename='uploads/' + user.profile_pic) }}"
+                            alt="Profile Picture"
+                            class="profile-avatar mb-2"
+                        >
+                    {% else %}
+                        <img
+                            src="{{ url_for('static', filename='images/default_avatar.svg') }}"
+                            alt="Default Avatar"
+                            class="profile-avatar mb-2"
+                        >
+                    {% endif %}
+                    <h5 class="mb-0">{{ user.name }}</h5>
+                    <small class="text-muted">{{ user.email }}</small>
+                </div>
+
+                <div class="small">
+                    <p class="mb-2"><strong>Phone:</strong> {{ user.phone }}</p>
+                    <p class="mb-2"><strong>Age:</strong> {{ user.age }}</p>
+                    <p class="mb-2"><strong>Gender:</strong> {{ user.gender }}</p>
+                    <p class="mb-2"><strong>Date of Birth:</strong> {{ user.dob }}</p>
+                    {% if user.guardian_phone %}
+                        <p class="mb-2"><strong>Alert Contact:</strong> {{ user.guardian_phone }}</p>
+                    {% endif %}
+                    <p class="mb-3">
+                        <strong>ThingSpeak Channel:</strong>
+                        <code>{{ user.thingspeak_channel_id or 'Default' }}</code>
+                    </p>
+                </div>
+
+                <div class="d-grid gap-2">
+                    <a href="{{ url_for('health_check') }}" class="btn btn-primary">
+                        Health Checkup
+                    </a>
+                    <a href="{{ url_for('thingspeak_dashboard') }}" class="btn btn-outline-secondary btn-sm">
+                        ThingSpeak Cloud Settings
+                    </a>
+                </div>
+            </div>
+        </div>
+
+        {% if alerts %}
+        <div class="card mt-4">
+            <div class="card-header card-header-soft py-2">
+                Recent GSM / SMS Alerts
+            </div>
+            <div class="card-body">
+                {% for alert in alerts %}
+                    <div class="mb-3">
+                        <div class="d-flex justify-content-between align-items-center mb-1">
+                            <span class="badge bg-danger">{{ alert.status_level }}</span>
+                            <small class="text-muted">{{ alert.created_at }}</small>
+                        </div>
+                        <div class="small text-muted mb-1">To: {{ alert.recipient_phone }} ({{ alert.delivery_mode }})</div>
+                        <div class="sms-preview">{{ alert.message }}</div>
+                    </div>
+                {% endfor %}
+            </div>
+        </div>
+        {% endif %}
+    </div>
+
+    <!-- Right Column: Health History & Latest Primary Suggestion -->
+    <div class="col-lg-8">
+        {% if latest_record %}
+        <div class="card mb-4">
+            <div class="card-header card-header-soft py-2 d-flex justify-content-between align-items-center">
+                <span>Latest AI Primary Suggestion</span>
+                {% if latest_record.severity == 'normal' %}
+                    <span class="badge badge-healthy">{{ latest_record.prediction_result }}</span>
+                {% elif latest_record.severity == 'critical' %}
+                    <span class="badge badge-critical">{{ latest_record.prediction_result }}</span>
+                {% elif latest_record.severity == 'error' %}
+                    <span class="badge badge-error">{{ latest_record.prediction_result }}</span>
+                {% else %}
+                    <span class="badge badge-warning-custom">{{ latest_record.prediction_result }}</span>
+                {% endif %}
+            </div>
+            <div class="card-body">
+                <div class="suggestion-box {{ 'healthy' if latest_record.severity == 'normal' else latest_record.severity }}">
+                    <strong>Primary Suggestion:</strong> {{ latest_record.suggestions }}
+                </div>
+                <div class="text-muted small mt-2">
+                    Recorded on {{ latest_record.created_at }} via {{ latest_record.source|upper }}
+                    {% if latest_record.alert_sent %}
+                        &bull; <span class="text-danger fw-semibold">Emergency Alert Triggered</span>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+        {% endif %}
+
+        <div class="card">
+            <div class="card-header card-header-soft py-2">
+                Health History
+            </div>
+            <div class="card-body">
+                <div class="d-flex flex-wrap gap-2 mb-3">
+                    <form method="POST" action="{{ url_for('live_prediction') }}">
+                        <button type="submit" class="btn btn-primary">
+                            Live Prediction (ThingSpeak)
+                        </button>
+                    </form>
+                    <a href="{{ url_for('health_check') }}" class="btn btn-outline-primary">
+                        Manual Checkup
+                    </a>
+                </div>
+
+                {% if history %}
+                    <div class="table-responsive">
+                        <table class="table table-hover align-middle small">
+                            <thead class="table-light">
+                                <tr>
+                                    <th>Date</th>
+                                    <th>Temp (°C)</th>
+                                    <th>SpO2 (%)</th>
+                                    <th>Heart Rate</th>
+                                    <th>ECG</th>
+                                    <th>Source</th>
+                                    <th>Result</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for row in history %}
+                                <tr>
+                                    <td>{{ row.created_at }}</td>
+                                    <td>{{ "%.1f"|format(row.temperature) }}</td>
+                                    <td>{{ "%.1f"|format(row.spo2) }}</td>
+                                    <td>{{ row.heart_rate }}</td>
+                                    <td>{{ "%.2f"|format(row.ecg_value) }}</td>
+                                    <td>
+                                        <span class="badge bg-light text-dark border">{{ row.source }}</span>
+                                    </td>
+                                    <td>
+                                        {% if row.severity == 'normal' %}
+                                            <span class="badge badge-healthy">{{ row.prediction_result }}</span>
+                                        {% elif row.severity == 'critical' %}
+                                            <span class="badge badge-critical">{{ row.prediction_result }}</span>
+                                        {% elif row.severity == 'error' %}
+                                            <span class="badge badge-error">{{ row.prediction_result }}</span>
+                                        {% else %}
+                                            <span class="badge badge-warning-custom">{{ row.prediction_result }}</span>
+                                        {% endif %}
+                                    </td>
+                                </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                {% else %}
+                    <div class="alert alert-info mb-0">
+                        No health records yet. Click <strong>Live Prediction (ThingSpeak)</strong> to fetch ESP32 sensor readings from ThingSpeak Cloud, or click <strong>Manual Checkup</strong> to enter values manually.
+                    </div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

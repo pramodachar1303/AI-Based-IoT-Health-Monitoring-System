@@ -1,0 +1,104 @@
+body {
+    background-color: #f4f6f9;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+    color: #212529;
+}
+
+.navbar-healthcare {
+    background-color: #0d6efd;
+    box-shadow: 0 2px 4px rgba(0, 0, 0, 0.08);
+}
+
+.navbar-healthcare .navbar-brand,
+.navbar-healthcare .nav-link {
+    color: #ffffff;
+}
+
+.navbar-healthcare .nav-link:hover,
+.navbar-healthcare .nav-link.active {
+    color: #dbeafe;
+    font-weight: 500;
+}
+
+.auth-card {
+    max-width: 480px;
+    margin: 48px auto;
+}
+
+.register-card {
+    max-width: 720px;
+    margin: 36px auto;
+}
+
+.card {
+    border: 1px solid #dee2e6;
+    border-radius: 6px;
+    box-shadow: 0 1px 3px rgba(0, 0, 0, 0.04);
+}
+
+.card-header-soft {
+    background-color: #f8f9fa;
+    border-bottom: 1px solid #dee2e6;
+    font-weight: 600;
+    font-size: 1.05rem;
+}
+
+.profile-avatar {
+    width: 112px;
+    height: 112px;
+    object-fit: cover;
+    border-radius: 50%;
+    border: 3px solid #e9ecef;
+}
+
+.badge-healthy {
+    background-color: #198754;
+    color: #ffffff;
+}
+
+.badge-warning-custom {
+    background-color: #ffc107;
+    color: #212529;
+}
+
+.badge-critical {
+    background-color: #dc3545;
+    color: #ffffff;
+}
+
+.badge-error {
+    background-color: #6c757d;
+    color: #ffffff;
+}
+
+.suggestion-box {
+    border-left: 4px solid #0d6efd;
+    background-color: #f8fbff;
+    padding: 12px 16px;
+    border-radius: 4px;
+}
+
+.suggestion-box.warning {
+    border-left-color: #ffc107;
+    background-color: #fffdf5;
+}
+
+.suggestion-box.critical {
+    border-left-color: #dc3545;
+    background-color: #fff5f5;
+}
+
+.suggestion-box.healthy {
+    border-left-color: #198754;
+    background-color: #f4fbf7;
+}
+
+.sms-preview {
+    background-color: #1e242b;
+    color: #e9ecef;
+    border-radius: 8px;
+    padding: 14px 16px;
+    font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+    font-size: 0.85rem;
+    white-space: pre-line;
+}

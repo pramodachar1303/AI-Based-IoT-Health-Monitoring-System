@@ -1,0 +1,110 @@
+{% extends "base.html" %}
+{% block title %}Health Check - Healthcare App{% endblock %}
+
+{% block content %}
+<div class="card register-card">
+    <div class="card-header card-header-soft py-3">
+        Health Parameters
+    </div>
+    <div class="card-body p-4">
+        <form method="POST" action="{{ url_for('health_check') }}">
+            <div class="row g-3">
+                <div class="col-md-6">
+                    <label for="temperature" class="form-label">Temperature (°C)</label>
+                    <input
+                        type="number"
+                        step="0.1"
+                        class="form-control"
+                        id="temperature"
+                        name="temperature"
+                        value="{{ form_data.get('temperature', '') if form_data else '' }}"
+                        required
+                    >
+                    <div class="form-text">Normal range: 36.1°C - 37.2°C</div>
+                </div>
+                <div class="col-md-6">
+                    <label for="spo2" class="form-label">SpO2 (%)</label>
+                    <input
+                        type="number"
+                        step="0.1"
+                        class="form-control"
+                        id="spo2"
+                        name="spo2"
+                        value="{{ form_data.get('spo2', '') if form_data else '' }}"
+                        required
+                    >
+                    <div class="form-text">Normal range: 95% - 100%</div>
+                </div>
+
+                <div class="col-md-6">
+                    <label for="heart_rate" class="form-label">Heart Rate (BPM)</label>
+                    <input
+                        type="number"
+                        step="1"
+                        class="form-control"
+                        id="heart_rate"
+                        name="heart_rate"
+                        value="{{ form_data.get('heart_rate', '') if form_data else '' }}"
+                        required
+                    >
+                    <div class="form-text">Normal range: 60 - 100 BPM</div>
+                </div>
+                <div class="col-md-6">
+                    <label for="ecg_value" class="form-label">ECG Value</label>
+                    <input
+                        type="number"
+                        step="0.01"
+                        class="form-control"
+                        id="ecg_value"
+                        name="ecg_value"
+                        value="{{ form_data.get('ecg_value', '') if form_data else '' }}"
+                        required
+                    >
+                    <div class="form-text">Normal range: 0.8 - 1.2</div>
+                </div>
+            </div>
+
+            <div class="form-check mt-3">
+                <input class="form-check-input" type="checkbox" id="sync_thingspeak" name="sync_thingspeak" checked>
+                <label class="form-check-label small" for="sync_thingspeak">
+                    Also upload reading &amp; AI prediction status to ThingSpeak Cloud
+                </label>
+            </div>
+
+            <div class="alert alert-info mt-3 mb-4 small">
+                <strong>Note:</strong> This prediction is based on basic parameters and should not replace professional medical advice. Always consult a healthcare provider for accurate diagnosis.
+            </div>
+
+            <div class="d-flex gap-2">
+                <button type="submit" class="btn btn-primary">Get Prediction</button>
+                <a href="{{ url_for('profile') }}" class="btn btn-secondary">Back to Profile</a>
+            </div>
+        </form>
+
+        {% if prediction %}
+            <hr class="my-4">
+            <div class="suggestion-box {{ 'healthy' if prediction.severity == 'normal' else prediction.severity }}">
+                <div class="d-flex justify-content-between align-items-center mb-2">
+                    <h5 class="mb-0">AI Prediction Result: {{ prediction.label }}</h5>
+                    {% if prediction.confidence %}
+                        <span class="badge bg-dark">Confidence: {{ prediction.confidence }}%</span>
+                    {% endif %}
+                </div>
+                <p class="mb-1"><strong>Primary Suggestion:</strong> {{ prediction.suggestion }}</p>
+                {% if cloud_sync_msg %}
+                    <p class="mb-0 small text-muted mt-2">{{ cloud_sync_msg }}</p>
+                {% endif %}
+            </div>
+
+            {% if alert_info %}
+                <div class="mt-3">
+                    <div class="alert alert-danger mb-2">
+                        <strong>Emergency Alert Dispatched!</strong> Sent to <code>{{ alert_info.recipient }}</code> ({{ alert_info.mode }})
+                    </div>
+                    <div class="sms-preview">{{ alert_info.message }}</div>
+                </div>
+            {% endif %}
+        {% endif %}
+    </div>
+</div>
+{% endblock %}
